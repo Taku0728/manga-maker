@@ -1,0 +1,18 @@
+# アプリ以外のファイルは既定で公開しない
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/requirements.txt
+!/app/
+/app/*
+!/app/*.py
+!/app/*.js
+!/app/*.cjs
+!/app/*.css
+!/app/index.html
+!/app/初読.txt
+!/app/漫画.txt
+!/app/補筆.txt
+!/app/資料準備.txt

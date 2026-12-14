@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja" data-free="__FREE__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>__TITLE__　｜　Manga Maker</title>
+<style>
+:root{--ink:#233b3c;--green:#166354;--muted:#647370;--rule:#d9ded7;--paper:#fffefa;--serif:"Hiragino Mincho ProN","YuMincho",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ee;color:var(--ink);font:14px/1.65 -apple-system,"Hiragino Sans",sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:14px}
+header{height:72px;padding:0 4%;border-bottom:1px solid var(--rule);background:var(--paper)}
+h1{font:600 20px var(--serif);letter-spacing:.13em;margin:0}header span{font-size:12px;border-left:1px solid var(--rule);padding-left:16px;letter-spacing:.18em}
+nav{padding:18px 0;flex-wrap:wrap}
+main{width:92%;max-width:1500px;margin:auto}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select{cursor:pointer;background:transparent;border:1px solid var(--rule);border-radius:7px;padding:7px 13px;white-space:nowrap}
+button:hover:not(:disabled){background:#e5eee8;color:var(--green)}
+button:disabled{cursor:default;opacity:.46}
+select{max-width:55vw;background:var(--paper)}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.flat{border:0;padding:6px;color:var(--green)}
+.end{margin-left:auto}
+small,.soft,footer{font-size:12px;color:var(--muted)}
+#desk{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--paper);box-shadow:0 5px 20px #20332d05}
+section{display:flex;flex-direction:column;min-width:0}
+section+section{border-left:1px solid var(--rule)}
+.cap{padding:0 28px;height:60px;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;margin:0;letter-spacing:.07em}
+textarea{width:100%;resize:vertical;background:transparent;border:0;padding:12px}
+textarea:focus{outline:2px solid #23796666;outline-offset:-2px}
+.prose{font:17px/2.1 var(--serif);letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:anywhere}
+#draft,#preview{height:54vh;min-height:315px;overflow:auto;resize:none;padding:30px clamp(24px,3vw,60px);margin:0}
+#preview{background:#fdfcf7}
+#preview button{white-space:pre-wrap;font:inherit;text-align:left;letter-spacing:inherit;padding:0;border:0;color:var(--green);background:#eaf3ec;border-radius:2px}
+#preview button:hover{background:#cce6d6}
+#preview button{max-width:100%;overflow-wrap:anywhere}
+.hint{padding:14px 24px;min-height:58px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px 12px}
+summary{cursor:pointer;color:var(--green)}
+details{border-bottom:1px solid var(--rule);padding:14px 6px}
+details textarea{margin-top:8px;background:var(--paper);border:1px solid var(--rule);border-radius:5px}
+footer{padding:16px 0;flex-wrap:wrap}
+label{cursor:pointer;font-size:13px}input{accent-color:var(--green)}
+#msg{color:#99461f;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}
+#msg:empty{display:none}
+dialog{color:inherit;background:var(--paper);width:min(94vw,770px);border:1px solid var(--rule);border-radius:14px;padding:28px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#16252366}
+#dialogText{white-space:pre-wrap;margin-top:16px;overflow-wrap:anywhere}
+#dialogText.prose{padding:0 3vw 28px}
+#dialogInput{border:1px solid var(--rule);margin-top:12px;height:44vh}
+#confirm{margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:820px){header{gap:9px}header span{display:none}#desk{grid-template-columns:1fr}section+section{border-left:none;border-top:1px solid var(--rule)}#draft,#preview{height:36vh;min-height:200px}.row,nav{gap:8px}.cap{padding:0 16px}.prose{font-size:16px}button{padding:6px 9px}}
+/*ARCHIVE_CSS*/
+</style>
+<header>
+<svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#166354" stroke-width="1.8" aria-hidden="true"><path d="M3 25a17 17 0 1 1 34 0M1 25h22m4 0h12M7 30h26m-21 5h16"/><circle cx="24" cy="13" r="4" fill="#b76b47" stroke="none"/><path d="M5 23l10-8 9 8 6-4 6 5"/></svg>
+<h1 id="workTitle" title="__TITLE__">__TITLE__</h1><span>Manga Maker</span>
+<div id="tabs"><button data-page="outline">原稿一覧</button><button data-page="write" class="active">執筆・漫画</button><button data-page="cards">資料庫</button><button data-page="reading">通読</button></div>
+<button class="end flat" id="account">AI接続</button><button class="flat" id="guide">使い方</button><button data-do="consult" class="ask">AIに依頼</button>
+</header>
+<main>
+<div id="msg" role="alert"></div>
+<div id="jobs"></div>
+<div id="artProgress" role="status" hidden><span id="artStage"></span><button type="button" class="compact" id="stopArt">作画を停止</button></div>
+<div id="production" class="actions"></div>
+<div id="workspace" hidden></div>
+<div id="writing">
+<aside id="manuscripts">
+<div class="row"><h2>原稿一覧</h2><button class="end flat" data-page="outline">管理 ↗</button></div>
+<small id="draftTotal"></small>
+<input type="search" id="draftFind" placeholder="原稿・章・設定を検索" aria-label="原稿の全文検索">
+<div id="draftList"></div>
+</aside>
+<div id="editor">
+<nav>
+<button id="toggleRail" aria-label="原稿一覧の表示切替" aria-expanded="true" title="原稿一覧の表示切替"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/></svg></button>
+<select aria-label="場面" id="scenes"></select><button id="create">＋ 場面を追加</button>
+<div class="end"></div>
+<div class="filters" id="focusViews" aria-label="表示範囲">
+<button data-view="draft">原稿</button><button data-view="both" class="active">両方</button><button data-view="comic">漫画</button>
+</div>
+<button id="sceneTools" aria-controls="sceneExtra" aria-expanded="false">参照・メモ</button>
+<div id="runTools">
+<div class="runPair">
+<button id="fill" aria-keyshortcuts="Meta+Enter Control+Enter" disabled><span>推敲・補筆</span><kbd>⌘↵</kbd></button>
+<button data-do="proseSettings" title="推敲・補筆の設定" aria-label="推敲・補筆の設定" aria-haspopup="dialog">▾</button>
+</div>
+<div class="runPair comicRun">
+<button id="startFlow" aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter" disabled><span>漫画制作</span><kbd>⇧⌘↵</kbd></button>
+<button data-do="comicSettings" title="漫画制作の設定" aria-label="漫画制作の設定" aria-haspopup="dialog">▾</button>
+</div>
+</div>
+<button id="maximize" aria-pressed="false" title="作業領域を最大化"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7V2h5m6 0h5v5m0 6v5h-5M7 18H2v-5"/></svg><span>最大化</span></button>
+</nav>
+<div id="sceneExtra" hidden>
+<div id="bindings" class="row"></div>
+<label for="memo">場面メモ　<small>初読には使いません</small></label>
+<textarea id="memo" rows="3" aria-label="場面のメモ"></textarea>
+<div class="row"><button data-do="nextPlan" id="nextPlan">次のネームと設定</button><button class="flat" id="payload">推敲の送信内容</button><small class="end" id="note"></small></div>
+</div>
+<div id="desk">
+<section id="sourcePane">
+<div class="row cap"><h2>原稿</h2><small id="count"></small><small class="end" id="status" role="status"></small></div>
+<textarea id="draft" class="prose" aria-label="原稿" spellcheck="false" placeholder="書きたいところから、自由に。&#10;&#10;文章でも台詞でも、まだまとまらないメモでも。"></textarea>
+<div class="row hint" id="draftExtra"><button class="flat" id="undo" hidden>取り込みを戻す</button><button class="flat end" id="body" hidden>旧本文を確認</button></div>
+</section>
+<section id="comicPane">
+<div class="row cap">
+<div class="filters" id="comicTabs">
+<button id="seeComic" class="active" aria-pressed="true">試し読み</button>
+<button id="seePanels" aria-pressed="false">コマ編集</button>
+<button id="seeEdit" aria-pressed="false">推敲案</button>
+</div>
+<button class="end flat" data-do="quickRead" title="作画済みの漫画を大きく読む">縦読み ↗</button>
+</div>
+<div id="live" aria-label="この場面の試し読み"></div>
+<div class="row hint" id="liveFoot"></div>
+<div id="panelTools" hidden></div>
+<div id="editingTools" hidden>
+<div id="preview" class="prose"></div>
+<div class="row hint"><button class="flat" id="read">初読の感想</button><small id="state" role="status"></small><small>緑の段落を押すと原稿に反映</small></div>
+</div>
+</section>
+</div>
+</div></div></main>
+<dialog id="sheet"></dialog>
+<dialog id="zoom"><button onclick="this.parentElement.close()">閉じる ×</button><img alt="拡大表示"><div id="zoomReview"></div></dialog>
+<div id="notice" role="status" hidden></div>
+<dialog id="modal">
+<div class="row"><h2 id="heading"></h2><button id="close" class="flat end">閉じる　×</button></div>
+<div id="dialogText"></div><textarea class="prose" aria-label="採用する本文" id="dialogInput" hidden></textarea>
+<button id="confirm" class="primary" hidden></button>
+</dialog>
+<script>
+'use strict'
+const sessionKey='__TOKEN__'
+const $=id=>document.getElementById(id), draft=$('draft'), memo=$('memo')
+let sceneToken=0,preferences,starting=false
+let undo, s, saveTimer, saving, busy=false, composing=false, switching=false, request=0
+const activeJobs=new Map()
+async function api(path,data,restore=null,extra={}){
+ if(!['draw','illustrate','produce','generate','plan','feedback'].includes(path))return post(path,data)
+ const job=restore||{artId:crypto.randomUUID(),path,name:data.name||s.name,mode:data.mode,
+  batch:!!data.batch,index:data.index,card:data.id,base:data.base,...extra}
+ const draws=path==='draw'||path==='illustrate'||(path==='produce'&&['draw','redraw','reference'].includes(job.mode))
+ const {artId}=job
+ if(draws&&activeArt)activeArt.submitted=true
+ activeJobs.set(artId,job)
+ const end=draws?watchArt(artId,job.batch):null
+ try{
+  if(!restore)await post('job-start',{artId,path,data})
+  while(true){
+   const reply=await post('job-wait',{artId})
+   if(reply.active)continue
+   run(()=>post('job-received',{artId}))()
+   if(reply.error!==undefined)throw Error(reply.error)
+   if(reply.stopped)throw new DrawingStopped(reply.message)
+   return reply.result
+  }
+ }finally{
+  activeJobs.delete(artId)
+  if(end)end()
+ }
+}
+async function post(path,data){
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Studio':sessionKey},body:JSON.stringify(data)})
+ const v=await r.json()
+ if(!r.ok) throw Error(v.error)
+ return v
+}
+function error(e){$('msg').textContent=e.message}
+function run(f){return (...args)=>Promise.resolve().then(()=>f(...args)).catch(error)}
+function modal(title,text,{prose=false,input,ok,action}={}){
+ $('heading').textContent=title;$('dialogText').textContent=text;$('dialogText').className=prose?'prose':''
+ $('dialogInput').hidden=input===undefined;$('dialogInput').value=input??''
+ $('confirm').hidden=!ok;$('confirm').textContent=ok||''
+ $('confirm').onclick=run(async()=>{ $('confirm').disabled=true
+  try{await action($('dialogInput').value);$('modal').close()}catch(e){$('dialogText').textContent=e.message}finally{$('confirm').disabled=false}
+ })
+ $('modal').showModal();$('modal').scrollTop=0
+}
+$('close').onclick=()=>$('modal').close()
+function dirty(){return s&&(draft.value!==s.draft||memo.value!==s.memo)}
+function render(){
+ const box=$('preview'), scroll=box.scrollTop, lines=draft.value.split('\n')
+ const follow=box.scrollHeight-box.clientHeight-scroll<25
+ const saved=s.draft.split('\n')
+ box.replaceChildren()
+ let changed=0, pending=false, start=0
+ lines.forEach((line,i)=>{
+  if(i)box.append('\n')
+  const offset=start
+  start+=line.length+1
+  const edit=memo.value===s.memo&&saved[i]===line?s.preview[i]:null
+  if(edit==null||edit===line){
+   if(edit==null&&line.trim())pending=true
+   box.append(line);return
+  }
+  changed++
+  const b=document.createElement('button')
+  b.textContent=edit;b.title='この案を原稿に取り込む'
+  b.onclick=()=>{
+   undo={before:draft.value};draft.setRangeText(edit,offset,offset+line.length,'end')
+   undo.after=draft.value;draft.focus();edited()
+  }
+  box.append(b)
+ })
+ box.scrollTop=follow?box.scrollHeight:scroll
+ const empty=!draft.value.trim()
+ updateRunButtons()
+ $('state').textContent=busy?'応答待ち…':empty?'':pending?'未推敲の段落あり':changed?changed+' 段落に提案':'原文のまま'
+ $('undo').hidden=!undo||draft.value!==undo.after
+ $('count').textContent=countText(Array.from(draft.value).length)
+ $('status').textContent=dirty()?'保存中…':'保存済み'
+ $('body').hidden=!s.body
+ $('note').textContent='原稿はこの端末に自動保存'
+}
+function show(data){
+ undo=null;s=data;draft.value=s.draft;memo.value=s.memo
+ $('scenes').replaceChildren(...s.names.map(n=>new Option(n.replace('_','　'),n)))
+ $('scenes').value=s.name;$('msg').textContent='';render()
+ draft.scrollTop=$('preview').scrollTop=0;syncBindings();renderFlow(true)
+}
+async function flush(){
+ clearTimeout(saveTimer)
+ while(saving)await saving
+ if(!dirty())return
+ saving=api('save',{name:s.name,version:s.version,draft:draft.value,memo:memo.value})
+ try{s=await saving;markDraft();$('msg').textContent='';render();renderFlow()}catch(e){$('status').textContent='未保存';throw e}finally{saving=null}
+ if(dirty())await flush()
+}
+function edited(){
+ request++
+ if(!queue&&!inFlight)flowMessage=''
+ clearTimeout(saveTimer);saveTimer=setTimeout(run(flush),380)
+ render()
+}
+for(const el of [draft,memo]){
+ el.oninput=edited
+ el.oncompositionstart=()=>{composing=true}
+ el.oncompositionend=()=>{composing=false;edited()}
+}
+$('undo').onclick=()=>{draft.value=undo.before;undo=null;edited()}
+function selectedLines(){
+ const text=draft.value,a=draft.selectionStart,b=draft.selectionEnd
+ if(a===b||!text.slice(a,b).trim())throw Error('推敲する段落を原稿で選択してください。')
+ return [text.slice(0,a).split('\n').length-1,text.slice(0,b-1).split('\n').length]
+}
+async function generate(mode){
+ const {scope,style}=preferences.prose
+ const selection=mode==='fill'&&scope==='selection'?selectedLines():null
+ if($('desk').dataset.view==='draft')focusView('both')
+ toggleEdit(true)
+ const stamp=request,name=s.name,session=sceneToken
+ $('msg').textContent='';busy=true;render()
+ try{
+  await flush()
+  if(stamp!==request||session!==sceneToken)return
+  if(mode==='fill'&&scope==='changed'&&!s.preview.includes(null)){
+   msg('新規・変更段落はありません。全体を推敲する場合は ▾ から変更できます。')
+   return
+  }
+  const out=await api('generate',{mode,scope,style,selection,name,version:s.version,key:s.key,last:s.last})
+  if(session!==sceneToken)return
+  if(stamp!==request){
+   await flush()
+   const latest=await api('load',{name})
+   if(session===sceneToken&&latest.version===s.version)s=latest
+   return
+  }
+  if(out.stale)throw Error('生成中に原稿や設定が変わりました。必要なときに再度実行してください。')
+  if(mode==='reader')modal('初読の感想','期待したこと\n'+out.expect+'\n\n立ち止まったところ\n'+out.pause+'\n\n人物の望み\n'+out.person)
+  else s=out
+ }finally{
+  busy=false;render();wake()
+ }
+}
+async function runManual(kind){
+ if(!s||!preferences||processing||starting||busy||switching||composing||document.querySelector('dialog[open]'))return
+ if(kind==='comic'?queue||inFlight:inFlight&&inFlight!=='draw')return
+ if(page!=='write')return
+ const stamp=request
+ starting=true;updateRunButtons()
+ try{
+  $('msg').textContent=''
+  if(kind==='comic'){
+   await flush()
+   if(stamp===request&&!switching)beginFlow()
+  }else await generate(kind)
+ }finally{starting=false;updateRunButtons()}
+}
+$('fill').onclick=run(()=>runManual('fill'))
+$('read').onclick=run(()=>runManual('reader'))
+$('startFlow').onclick=run(()=>runManual('comic'))
+document.onkeydown=e=>{
+ if(e.key!=='Enter'||!(e.metaKey||e.ctrlKey)||e.altKey||e.isComposing||composing||
+    document.querySelector('dialog[open]')||page!=='write')return
+ e.preventDefault()
+ if(!e.repeat)$(e.shiftKey?'startFlow':'fill').click()
+}
+async function change(path,data){
+ if(switching)return
+ stopFlow()
+ switching=true;request++;sceneToken++
+ for(const el of [draft,memo,$('scenes'),$('create')])el.disabled=true
+ try{
+  await flush()
+  const next=await api(path,data)
+  library=await api('catalog',{})
+  show(next)
+ }
+ finally{
+  switching=false
+  for(const el of [draft,memo,$('scenes'),$('create')])el.disabled=false
+  if(s){$('scenes').value=s.name;render();$('preview').scrollTop=0}
+ }
+}
+$('scenes').onchange=run(()=>change('load',{name:$('scenes').value}))
+$('create').onclick=run(()=>{const title=prompt('場面名を入力してください');if(title)return change('create',{title})})
+$('body').onclick=()=>modal(s.name,s.body,{prose:true})
+$('payload').onclick=()=>modal('OpenAI へ送る創作資料','推敲は以下の資料、現在の推敲案、前回からの差分を使います。初読は直前の原稿末尾と右の推敲案だけです。\n\n【直前の原稿末尾】\n'+s.prev+'\n\n【今回の原稿】\n'+draft.value+'\n\n【場面メモ】\n'+memo.value+'\n\n【共通メモ】\n'+s.context+'\n\n【前回の原稿と補筆】\n'+(s.last?[s.last.draft,...s.last.lines].join('\n'):'なし'))
+$('account').onclick=run(async()=>{
+ const info=await post('account',{})
+ modal('AI接続と保存先',info.status+'\n使用モデル　'+info.model+
+  '\n\nこの端末の Codex CLI を使用します。アプリにパスワードや API キーを入力する必要はありません。'+
+  '\n\nAIの実行時には原稿や参考画像などを OpenAI に送信します。「AIに依頼」では、この作品の他の場面や制作ノート、資料庫も参照できます。作画は採用または手動停止まで再試行し、各回でアカウントの利用枠を使います。'+
+  '\n\n保存先\n'+info.folder)
+})
+$('guide').onclick=()=>modal('漫画の執筆室','「AI接続」でご自身のログイン状態と保存先を確認できます。Windows・Linux では ⌘ の代わりに Ctrl を使います。\n\n① 原稿に自由に書くと、入力停止から約0.4秒でこの端末に保存されます。全場面が本編です。\n\n② 「推敲・補筆」（⌘↵）と「漫画制作」（⇧⌘↵）を別々に実行します。各ボタンの ▾ から設定を保存できます。入力や設定変更だけでAIは動きません。制作中に書き足した分は次回の実行対象です。\n\n③ 資料庫でAI候補を確認し、外見や関係を編集します。試し読みでコマを押すと原稿の該当箇所に移ります。コマ編集では構図・台詞・画像を変更できます。最大化で原稿と漫画に集中できます。Escで元の表示に戻ります。\n\n④ 作画中も依頼を追加できます。画面上部から待機中の依頼を取り消せます。同じタブで再読み込みしても作画の進み具合と待機列が戻ります。\n\n⑤ 資料庫の人物を編集し、顔と全身の画像を指定します。コマ編集の「基準画」で人物ごとに自動・顔・全身・顔と全身を選べます。\n\n推敲と補筆は任意です。緑の提案を押した部分だけ原稿に反映します。本編は原稿から次の一コマを描き、絵だけの検品と前後の照合を行います。画像を拡大すると実際に渡した指示と審査結果を読めます。各工程と再作画にはChatGPTの利用枠を使います。')
+window.onbeforeunload=e=>{if(dirty()||saving||unsaved||processing||starting||[...tasks.values()].some(t=>t.done&&t.draft)){e.preventDefault();e.returnValue=''}}
+/*ARCHIVE_JS*/
+if(document.documentElement.dataset.free!=='19'){
+ $('msg').textContent='更新前の執筆室です。新しいManga Makerを開いてください。'
+ for(const el of document.querySelectorAll('button,textarea,input,select'))el.disabled=true
+}else run(async()=>{preferences=await api('settings',{});labelRuns();library=await api('catalog',{});await restoreSession()})()
+</script>
+</html>
